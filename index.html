@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Laporan Penyuluhan Agama</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; min-height: 100vh; }
+
+  .header {
+    background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+    color: white; padding: 18px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .header h1 { font-size: 18px; font-weight: 700; }
+  .header p { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+  .tab-btns { display: flex; gap: 8px; }
+  .tab-btn {
+    padding: 7px 18px; border-radius: 8px; border: none; cursor: pointer;
+    font-weight: 600; font-size: 13px; transition: all 0.2s;
+  }
+  .tab-btn.active { background: white; color: #1a365d; }
+  .tab-btn.inactive { background: rgba(255,255,255,0.15); color: white; }
+
+  .container { max-width: 940px; margin: 28px auto; padding: 0 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card {
+    background: white; border-radius: 14px; padding: 22px 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07); border: 1px solid #e2e8f0;
+  }
+  .card-full { grid-column: 1/-1; }
+
+  .section-title {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 14px; padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+    font-weight: 700; font-size: 13px; color: #2d3748;
+  }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block; font-size: 11px; font-weight: 600; color: #4a5568;
+    margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .field input, .field textarea {
+    width: 100%; padding: 8px 12px; border: 1.5px solid #e2e8f0;
+    border-radius: 8px; font-size: 13px; font-family: inherit;
+    color: #2d3748; background: #f7fafc; outline: none; resize: vertical;
+  }
+  .field input:focus, .field textarea:focus { border-color: #4299e1; background: white; }
+
+  .btn {
+    padding: 9px 20px; border-radius: 8px; border: none; color: white;
+    font-weight: 600; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .btn-blue { background: #2c5282; }
+  .btn-purple { background: #6b46c1; }
+  .btn-green { background: #276749; }
+  .btn-gray { background: #718096; }
+  .btn-full { width: 100%; margin-top: 8px; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .ai-row { display: flex; gap: 8px; }
+  .ai-row input { flex: 1; }
+  .ai-error { color: #e53e3e; font-size: 12px; margin-top: 4px; }
+  .save-note { font-size: 11px; color: #718096; margin-top: 6px; text-align: center; }
+
+  .photo-label {
+    display: block; border: 2px dashed #cbd5e0; border-radius: 8px;
+    padding: 16px; text-align: center; cursor: pointer;
+    background: #f7fafc; transition: border-color 0.2s;
+  }
+  .photo-label:hover { border-color: #4299e1; }
+  .photo-label img { max-width: 100%; max-height: 180px; border-radius: 6px; object-fit: cover; }
+  .photo-placeholder { font-size: 32px; }
+  .photo-placeholder p { font-size: 13px; color: #718096; margin-top: 4px; }
+  .photo-placeholder small { font-size: 11px; color: #a0aec0; }
+
+  .action-row { display: flex; gap: 12px; justify-content: center; padding: 8px 0 28px; }
+  .action-row .btn { font-size: 15px; padding: 12px 32px; }
+
+  /* PREVIEW */
+  .preview-container { max-width: 880px; margin: 0 auto; padding: 24px 16px; }
+  .preview-actions { display: flex; gap: 12px; margin-bottom: 20px; justify-content: flex-end; }
+
+  /* PRINT / LAPORAN */
+  .laporan-page {
+    background: white; width: 210mm; min-height: 297mm;
+    margin: 0 auto 24px; padding: 20mm 20mm 20mm 25mm;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    font-family: 'Times New Roman', serif; font-size: 12pt;
+    color: #000; position: relative;
+  }
+  .no-bukti {
+    position: absolute; top: 18px; right: 24px;
+    border: 1px solid #000; padding: 3px 10px; font-size: 11pt;
+  }
+  .laporan-header {
+    text-align: center; border-bottom: 3px double #000;
+    padding-bottom: 10px; margin-bottom: 16px;
+  }
+  .laporan-header div { font-weight: bold; font-size: 13pt; line-height: 1.7; }
+  .section-bar {
+    border: 1px solid #000; padding: 6px 10px;
+    margin-bottom: 10px; font-weight: bold; background: #f5f5f5;
+  }
+  .data-row { display: flex; margin-bottom: 5px; line-height: 1.6; }
+  .data-label { min-width: 200px; }
+  .data-val { flex: 1; }
+  .laporan-penutup { text-align: justify; line-height: 1.8; margin-bottom: 20px; }
+  .laporan-penutup p { text-indent: 1.5cm; margin-bottom: 12px; }
+  .laporan-foto { text-align: center; margin-bottom: 20px; }
+  .laporan-foto img { max-width: 80%; max-height: 220px; object-fit: cover; border: 1px solid #ccc; }
+  .laporan-foto-placeholder {
+    border: 1px dashed #ccc; height: 180px;
+    display: flex; align-items: center; justify-content: center;
+    color: #aaa; font-size: 13px; margin-bottom: 20px;
+  }
+  .laporan-ttd { text-align: right; margin-top: 16px; }
+  .laporan-ttd-space { margin-top: 60px; }
+
+  .layout-btn {
+    padding: 5px 12px; border-radius: 6px; border: 1.5px solid #bee3f8;
+    background: white; color: #2b6cb0; font-size: 11px; cursor: pointer;
+    font-weight: 600; transition: all 0.15s;
+  }
+  .layout-btn:hover { background: #ebf8ff; }
+  .layout-btn.active { background: #2b6cb0; color: white; border-color: #2b6cb0; }
+
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+    .laporan-page { width: 100%; padding: 16px; min-height: unset; }
+    .action-row { flex-direction: column; align-items: stretch; }
+    .preview-actions { flex-direction: column; }
+  }
+
+  @media print {
+    body * { visibility: hidden !important; }
+    .laporan-page, .laporan-page * { visibility: visible !important; }
+    .laporan-page {
+      position: static !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      page-break-after: always;
+    }
+    .header, .container, .preview-actions, .tab-btns { display: none !important; }
+    .preview-container { padding: 0 !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <h1>📋 Generator Laporan Penyuluhan</h1>
+    <p>Kementerian Agama — Bimbingan & Penyuluhan Agama</p>
+  </div>
+  <div class="tab-btns">
+    <button class="tab-btn active" id="btn-form" onclick="showTab('form')">✏️ Isi Data</button>
+    <button class="tab-btn inactive" id="btn-preview" onclick="showTab('preview')">👁️ Preview</button>
+  </div>
+</div>
+
+<!-- FORM TAB -->
+<div id="tab-form" class="container">
+  <div class="grid">
+
+    <!-- Penyuluh Agama -->
+    <div class="card">
+      <div class="section-title">👤 A. Data Penyuluh Agama</div>
+      <div class="field"><label>Nama Lengkap</label><input id="namaLengkap" type="text"></div>
+      <div class="field"><label>Tempat dan Tanggal Lahir</label><input id="tempatTanggalLahir" type="text"></div>
+      <div class="field"><label>NIP / No. Seri Karpeg</label><input id="nip" type="text"></div>
+      <div class="field"><label>Pendidikan Terakhir</label><input id="pendidikan" type="text"></div>
+      <div class="field"><label>Pangkat / Golongan / TMT</label><input id="pangkat" type="text"></div>
+      <div class="field"><label>Unit Kerja</label><input id="unitKerja" type="text"></div>
+      <div class="field"><label>Wilayah Tugas</label><input id="wilayahTugas" type="text"></div>
+    </div>
+
+    <!-- Kelompok Binaan -->
+    <div class="card">
+      <div class="section-title">👥 B. Kelompok Binaan</div>
+      <div class="field"><label>Klasifikasi</label><input id="klasifikasi" type="text"></div>
+      <div class="field"><label>Jenis</label><input id="jenis" type="text"></div>
+      <div class="field"><label>Nama Kelompok Binaan</label><input id="namaKelompok" type="text"></div>
+      <div class="field"><label>Jumlah Anggota</label><input id="jumlahAnggota" type="text"></div>
+      <div class="field"><label>Alamat</label><input id="alamat" type="text"></div>
+      <div class="section-title" style="margin-top:16px">📚 C. Pelaksanaan</div>
+      <div class="field"><label>Hari / Tanggal</label><input id="hariTanggal" type="text"></div>
+      <div class="field"><label>Tempat</label><input id="tempat" type="text"></div>
+      <div class="field"><label>Materi</label><textarea id="materi" rows="2"></textarea></div>
+      <div class="field"><label>Pokok Bahasan</label><input id="pokokBahasan" type="text"></div>
+      <div class="field"><label>Jumlah Jam</label><input id="jumlahJam" type="text"></div>
+      <div class="field"><label>Metode</label><textarea id="metode" rows="3"></textarea></div>
+    </div>
+
+    <!-- Kop Surat -->
+    <div class="card card-full">
+      <div class="section-title">🏛️ F. Kop Surat Laporan</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field">
+          <label>Baris 1 — Judul Utama</label>
+          <input id="kopJudul1" type="text" placeholder="LAPORAN PELAKSANAAN">
+        </div>
+        <div class="field">
+          <label>Baris 2 — Sub Judul</label>
+          <input id="kopJudul2" type="text" placeholder="BIMBINGAN DAN PENYULUHAN AGAMA...">
+        </div>
+        <div class="field">
+          <label>Baris 3 — Tingkat</label>
+          <input id="kopJudul3" type="text" placeholder="TINGKAT I">
+        </div>
+        <div class="field">
+          <label>Baris 4 — Nama Instansi</label>
+          <input id="kopInstansi" type="text" placeholder="KEMENTERIAN AGAMA KABUPATEN...">
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Baris 5 — Wilayah / Kecamatan</label>
+          <input id="kopWilayah" type="text" placeholder="KECAMATAN MAKALE UTARA">
+        </div>
+      </div>
+      <!-- Live preview kop -->
+      <div style="margin-top:12px;border:2px solid #e2e8f0;border-radius:8px;padding:14px 10px;text-align:center;background:#f7fafc;border-bottom:3px double #2d3748">
+        <div style="font-size:11px;color:#718096;margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Preview Kop Surat</div>
+        <div id="kopPreviewLines" style="font-family:'Times New Roman',serif;font-weight:bold;font-size:13px;line-height:1.9;color:#1a202c"></div>
+      </div>
+      <button class="btn btn-gray" style="margin-top:10px;font-size:11px;padding:6px 16px" onclick="resetKop()">↺ Reset ke Default</button>
+    </div>
+
+    <!-- Info Dokumen -->
+    <div class="card">
+      <div class="section-title">📄 D. Info Dokumen</div>
+      <div class="field"><label>No. Bukti</label><input id="noBukti" type="text"></div>
+      <div class="field"><label>Kota</label><input id="kotaTanggal" type="text"></div>
+      <div class="field"><label>Tanggal Laporan</label><input id="tanggalLaporan" type="text"></div>
+      <div class="field">
+        <label>✍️ Upload Tanda Tangan</label>
+        <label class="photo-label" for="ttdInput" id="ttdLabel">
+          <div id="ttdDisplay">
+            <div class="photo-placeholder">
+              ✍️<p>Klik untuk upload tanda tangan</p><small>JPG, PNG — usahakan background putih/transparan</small>
+            </div>
+          </div>
+          <input type="file" id="ttdInput" accept="image/*" style="display:none" onchange="handleTTD(event)">
+        </label>
+        <div id="ttdActions" style="display:none;margin-top:6px;gap:8px">
+          <button class="btn btn-gray" style="font-size:11px;padding:5px 12px" onclick="clearTTD()">🗑️ Hapus TTD</button>
+        </div>
+      </div>
+      <div class="field"><label>Nama Penanda Tangan</label><input id="namaTTD" type="text" placeholder="Nama lengkap dengan gelar..."></div>
+      <div class="field"><label>NIP Penanda Tangan</label><input id="nipTTD" type="text" placeholder="NIP..."></div>
+      <button class="btn btn-blue btn-full" onclick="saveProfile()" id="saveBtn">💾 Simpan Data Profil</button>
+      <p class="save-note">Data tersimpan otomatis di browser Anda</p>
+    </div>
+
+    <!-- Penutup + AI -->
+    <div class="card">
+      <div class="section-title">🤖 E. Penutup (AI Generator)</div>
+      <div class="field">
+        <label>🔑 Gemini API Key <a href="https://aistudio.google.com/app/apikey" target="_blank" style="font-size:10px;color:#6b46c1;font-weight:400;text-transform:none;letter-spacing:0">Dapatkan gratis →</a></label>
+        <div style="position:relative">
+          <input id="geminiKey" type="password" placeholder="Paste API Key Anda di sini..." style="padding-right:70px">
+          <button onclick="toggleKeyVisibility()" id="toggleKeyBtn" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:12px;color:#718096;padding:2px 6px">Lihat</button>
+        </div>
+        <p style="font-size:10px;color:#a0aec0;margin-top:3px">API Key tersimpan otomatis di browser, tidak dikirim ke mana pun selain Google.</p>
+      </div>
+      <div class="field">
+        <label>Tema Pembahasan</label>
+        <div class="ai-row">
+          <input id="aiTheme" type="text" placeholder="cth: Syahadat, Shalat, Puasa, Zakat...">
+          <button class="btn btn-purple" id="aiBtn" onclick="generateAI()">✨ Generate AI</button>
+        </div>
+        <div class="ai-error" id="aiError"></div>
+      </div>
+      <div class="field">
+        <label>Isi Penutup</label>
+        <textarea id="penutup" rows="8" placeholder="Klik 'Generate AI' atau tulis sendiri di sini..."></textarea>
+        <!-- AI Chat Editor -->
+        <div style="border:1.5px solid #e9d8fd;border-radius:10px;margin-top:8px;overflow:hidden">
+          <div style="background:#6b46c1;padding:8px 12px;color:white;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px">
+            🤖 Chat dengan AI — Edit Teks Penutup
+          </div>
+          <div id="chatHistory" style="padding:10px 12px;max-height:180px;overflow-y:auto;background:#faf5ff;font-size:12px;display:flex;flex-direction:column;gap:8px">
+            <div style="color:#9f7aea;font-style:italic;text-align:center">Tanya AI untuk memperbaiki atau mengubah teks penutup di atas...</div>
+          </div>
+          <div style="display:flex;gap:6px;padding:8px 10px;border-top:1px solid #e9d8fd;background:white">
+            <input id="chatInput" type="text" placeholder="cth: buat lebih panjang, ganti tema ke Shalat, buat lebih formal..." style="flex:1;padding:7px 10px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:12px;font-family:inherit;outline:none">
+            <button class="btn btn-purple" id="chatBtn" onclick="sendChat()" style="padding:7px 14px;font-size:12px;white-space:nowrap">Kirim ➤</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>📷 Foto Kegiatan + 🤖 Editor Gemini</label>
+
+        <!-- Upload area -->
+        <label class="photo-label" for="photoInput" style="margin-bottom:10px">
+          <div style="padding:8px 0">
+            <div class="photo-placeholder">📁<p>Klik untuk tambah foto</p><small>JPG, PNG, WEBP — bisa pilih beberapa sekaligus</small></div>
+          </div>
+          <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="handlePhoto(event)">
+        </label>
+
+        <!-- Thumbnail grid -->
+        <div id="photoGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-bottom:6px"></div>
+        <p id="photoGridHint" style="font-size:10px;color:#718096;margin-bottom:8px;display:none">⠿ Seret thumbnail untuk ubah urutan foto</p>
+
+        <!-- Gemini Foto Editor Panel -->
+        <div id="photoEditorPanel" style="display:none;border:1.5px solid #bee3f8;border-radius:10px;overflow:hidden">
+          <div style="background:linear-gradient(90deg,#2b6cb0,#4299e1);padding:8px 12px;color:white;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:space-between">
+            <span>🖼️ Gemini Foto Editor — Gabung & Susun Foto</span>
+            <span style="font-size:10px;opacity:0.85">Hasil gabungan masuk ke laporan</span>
+          </div>
+
+          <!-- Canvas preview -->
+          <div style="background:#1a202c;padding:12px;text-align:center">
+            <canvas id="photoCanvas" style="max-width:100%;border-radius:6px;background:white;box-shadow:0 2px 8px rgba(0,0,0,0.4)"></canvas>
+          </div>
+
+          <!-- Layout controls -->
+          <div style="padding:10px 12px;background:#ebf8ff;border-top:1px solid #bee3f8">
+            <div style="font-size:11px;font-weight:700;color:#2b6cb0;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em">Pilih Layout</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+              <button onclick="setLayout('1x1')" class="layout-btn" id="layout-1x1" title="1 foto penuh">⬜ 1 Foto</button>
+              <button onclick="setLayout('1x2')" class="layout-btn" id="layout-1x2" title="2 foto berdampingan">◫ 2 Kolom</button>
+              <button onclick="setLayout('2x1')" class="layout-btn" id="layout-2x1" title="2 foto atas-bawah">⬒ 2 Baris</button>
+              <button onclick="setLayout('2x2')" class="layout-btn" id="layout-2x2" title="4 foto grid">⊞ Grid 2×2</button>
+              <button onclick="setLayout('1+2')" class="layout-btn" id="layout-1+2" title="1 besar + 2 kecil">▣ 1+2</button>
+              <button onclick="setLayout('3col')" class="layout-btn" id="layout-3col" title="3 kolom">⦿ 3 Kolom</button>
+            </div>
+
+            <!-- Gemini chat untuk foto -->
+            <div style="font-size:11px;font-weight:700;color:#2b6cb0;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em">🤖 Minta Gemini Edit Foto</div>
+            <div id="photoChatHistory" style="background:white;border:1px solid #bee3f8;border-radius:8px;padding:8px;max-height:120px;overflow-y:auto;font-size:11px;display:flex;flex-direction:column;gap:6px;margin-bottom:8px">
+              <div style="color:#90cdf4;font-style:italic;text-align:center">Tanya Gemini tentang foto-foto ini...</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <input id="photoChatInput" type="text" placeholder="cth: gabungkan jadi 2 kolom, foto 1 di kiri lebih besar, tambah border putih..." style="flex:1;padding:7px 10px;border:1.5px solid #bee3f8;border-radius:8px;font-size:11px;font-family:inherit;outline:none">
+              <button class="btn" id="photoChatBtn" onclick="sendPhotoChat()" style="background:#2b6cb0;padding:7px 14px;font-size:11px;white-space:nowrap">Tanya ➤</button>
+            </div>
+          </div>
+
+          <!-- Action buttons -->
+          <div style="padding:8px 12px;background:#f7fafc;border-top:1px solid #bee3f8;display:flex;gap:8px;justify-content:flex-end;align-items:center">
+            <span style="font-size:10px;color:#718096;flex:1">⬆️ Pilih layout lalu klik tombol hijau</span>
+            <button class="btn btn-gray" onclick="resetCanvas()" style="font-size:11px;padding:6px 14px">↺ Reset</button>
+            <button class="btn" onclick="saveCanvasResult()" style="background:#276749;font-size:11px;padding:6px 14px">✅ Pakai Hasil Ini → Laporan</button>
+          </div>
+        </div>
+
+        <!-- Final result preview -->
+        <div id="finalPhotoPreview" style="display:none;margin-top:8px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+            <span style="font-size:11px;font-weight:600;color:#276749">✅ Foto yang akan masuk laporan:</span>
+            <span id="mergedBadge" style="display:none;background:#276749;color:white;font-size:10px;padding:2px 8px;border-radius:12px;font-weight:600">📸 Hasil Gabungan</span>
+          </div>
+          <div style="position:relative;display:inline-block;width:100%">
+            <img id="finalPhotoImg" style="max-width:100%;max-height:180px;border-radius:6px;border:2px solid #9ae6b4;object-fit:contain;display:block">
+            <button onclick="clearFinalPhoto()" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.6);color:white;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer">✕</button>
+          </div>
+          <p style="font-size:10px;color:#718096;margin-top:4px">💡 Klik Preview untuk melihat hasil di laporan</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="card-full action-row">
+      <button class="btn btn-blue" onclick="showTab('preview')">👁️ Lihat Preview Laporan</button>
+      <button class="btn btn-green" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- PREVIEW TAB -->
+<div id="tab-preview" class="preview-container" style="display:none">
+  <div class="preview-actions">
+    <button class="btn btn-gray" onclick="showTab('form')">← Kembali Edit</button>
+    <button class="btn btn-green" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+  </div>
+  <div id="laporanOutput"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'laporan_penyuluhan_v1';
+const FIELDS = ['namaLengkap','tempatTanggalLahir','nip','pendidikan','pangkat','unitKerja','wilayahTugas',
+  'klasifikasi','jenis','namaKelompok','jumlahAnggota','alamat','hariTanggal','tempat',
+  'materi','pokokBahasan','jumlahJam','metode','noBukti','kotaTanggal','tanggalLaporan',
+  'namaTTD','nipTTD',
+  'kopJudul1','kopJudul2','kopJudul3','kopInstansi','kopWilayah'];
+
+const DEFAULTS = {
+  namaLengkap: "Muhammad Mi'raj Pasegeri, S.S.",
+  tempatTanggalLahir: "Ujung Pandang, 10 Januari 1994",
+  nip: "199401102025051001",
+  pendidikan: "S1",
+  pangkat: "Penata Muda, III/a",
+  unitKerja: "Kementerian Agama Kab. Tana Toraja",
+  wilayahTugas: "KUA Kecamatan Makale Utara",
+  klasifikasi: "Siswa Muslim SD Neg 4 Makale Utara",
+  jenis: "Siswa-Siswi",
+  namaKelompok: "TPQ ANNUR SD 4 MAKUT",
+  jumlahAnggota: "7 Orang",
+  alamat: "Jalan Lion Tondok Iring Makale Utara",
+  hariTanggal: "Rabu dan Jum'at",
+  tempat: "SD Neg 4 Makale Utara",
+  materi: "Buku panduan tajwid praktis dari LPPTKA BKPRMI dan Buku paket ajar sesuai tingkatan kelas",
+  pokokBahasan: "Membaca Bacaan sesuai tingkatan anak dan kelas",
+  jumlahJam: "1 Jam",
+  metode: "- Menyimak Bacaan Santri satu persatu\n- Ceramah\n- Menghafal",
+  noBukti: "27",
+  kotaTanggal: "Makale",
+  tanggalLaporan: new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}),
+  namaTTD: "Muhammad Mi'raj Pasegeri, S.S.",
+  nipTTD: "199401102025051001",
+  kopJudul1: "LAPORAN PELAKSANAAN",
+  kopJudul2: "BIMBINGAN DAN PENYULUHAN AGAMA DAN PEMBANGUNAN",
+  kopJudul3: "TINGKAT I",
+  kopInstansi: "KEMENTERIAN AGAMA KABUPATEN TANA TORAJA",
+  kopWilayah: "KECAMATAN MAKALE UTARA"
+};
+
+let photoList = []; // array of {dataUrl, name}
+let ttdDataUrl = null;
+let mergedPhotoDataUrl = null; // foto gabungan hasil canvas editor
+
+// LOAD
+function loadProfile() {
+  let data = {};
+  try { data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e){}
+  FIELDS.forEach(f => {
+    const el = document.getElementById(f);
+    if (el) el.value = data[f] !== undefined ? data[f] : (DEFAULTS[f] || '');
+  });
+}
+
+// SAVE
+function saveProfile() {
+  const data = {};
+  FIELDS.forEach(f => { const el = document.getElementById(f); if(el) data[f] = el.value; });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  const btn = document.getElementById('saveBtn');
+  btn.textContent = '✅ Tersimpan!';
+  btn.style.background = '#38a169';
+  setTimeout(() => { btn.textContent = '💾 Simpan Data Profil'; btn.style.background = ''; }, 2000);
+}
+
+// AUTO SAVE on change
+FIELDS.forEach(f => {
+  document.addEventListener('DOMContentLoaded', () => {
+    const el = document.getElementById(f);
+    if (el) el.addEventListener('input', () => {
+      const data = {};
+      FIELDS.forEach(ff => { const e2 = document.getElementById(ff); if(e2) data[ff] = e2.value; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    });
+  });
+});
+
+function showTab(tab) {
+  document.getElementById('tab-form').style.display = tab === 'form' ? '' : 'none';
+  document.getElementById('tab-preview').style.display = tab === 'preview' ? '' : 'none';
+  document.getElementById('btn-form').className = 'tab-btn ' + (tab==='form'?'active':'inactive');
+  document.getElementById('btn-preview').className = 'tab-btn ' + (tab==='preview'?'active':'inactive');
+  if (tab === 'preview') renderPreview();
+}
+
+function handlePhoto(e) {
+  const files = Array.from(e.target.files);
+  if (!files.length) return;
+  let loaded = 0;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        photoList.push({ dataUrl: ev.target.result, img, name: file.name });
+        loaded++;
+        if (loaded === files.length) {
+          renderPhotoGrid();
+          document.getElementById('photoGridHint').style.display = photoList.length > 1 ? 'block' : 'none';
+          if (photoList.length >= 1) {
+            document.getElementById('photoEditorPanel').style.display = 'block';
+            drawCanvas(currentLayout);
+          }
+        }
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+
+function renderPhotoGrid() {
+  const grid = document.getElementById('photoGrid');
+  if (!photoList.length) { grid.innerHTML = ''; return; }
+  grid.innerHTML = photoList.map((p, i) => `
+    <div draggable="true" data-idx="${i}" ondragstart="dragStart(event,${i})" ondragover="dragOver(event)" ondrop="dragDrop(event,${i})" ondragend="dragEnd(event)"
+      style="position:relative;border-radius:8px;overflow:hidden;border:1.5px solid #e2e8f0;aspect-ratio:1;background:#f7fafc;cursor:grab;transition:opacity 0.2s" title="Seret untuk ubah urutan">
+      <img src="${p.dataUrl}" style="width:100%;height:100%;object-fit:cover;pointer-events:none">
+      <button onclick="event.stopPropagation();removePhoto(${i})" style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,0.6);color:white;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center">✕</button>
+      <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.5);color:white;font-size:9px;padding:2px 4px;text-align:center">Foto ${i+1} ⠿</div>
+    </div>
+  `).join('');
+}
+
+let dragSrcIdx = null;
+function dragStart(e, idx) {
+  dragSrcIdx = idx;
+  e.currentTarget.style.opacity = '0.4';
+  e.dataTransfer.effectAllowed = 'move';
+}
+function dragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+function dragDrop(e, idx) {
+  e.preventDefault();
+  if (dragSrcIdx === null || dragSrcIdx === idx) return;
+  const moved = photoList.splice(dragSrcIdx, 1)[0];
+  photoList.splice(idx, 0, moved);
+  renderPhotoGrid();
+  drawCanvas(currentLayout);
+  dragSrcIdx = null;
+}
+function dragEnd(e) { e.currentTarget.style.opacity = '1'; dragSrcIdx = null; }
+
+function removePhoto(idx) {
+  photoList.splice(idx, 1);
+  renderPhotoGrid();
+  document.getElementById('photoGridHint').style.display = photoList.length > 1 ? 'block' : 'none';
+  if (photoList.length === 0) {
+    document.getElementById('photoEditorPanel').style.display = 'none';
+    mergedPhotoDataUrl = null;
+    document.getElementById('finalPhotoPreview').style.display = 'none';
+  } else {
+    drawCanvas(currentLayout);
+  }
+}
+
+// ── CANVAS ENGINE ──────────────────────────────────────────
+let currentLayout = '1x1';
+let canvasFinalDataUrl = null;
+
+function setLayout(layout) {
+  currentLayout = layout;
+  document.querySelectorAll('.layout-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('layout-' + layout);
+  if (btn) btn.classList.add('active');
+  drawCanvas(layout);
+}
+
+function drawCanvas(layout) {
+  const canvas = document.getElementById('photoCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 800, GAP = 6, PAD = 0;
+  const imgs = photoList.map(p => p.img);
+  if (!imgs.length) return;
+
+  const drawImg = (img, x, y, w, h) => {
+    if (!img) { ctx.fillStyle = '#e2e8f0'; ctx.fillRect(x, y, w, h); return; }
+    const ir = img.width / img.height;
+    const br = w / h;
+    let sx, sy, sw, sh;
+    if (ir > br) { sh = img.height; sw = sh * br; sx = (img.width - sw) / 2; sy = 0; }
+    else { sw = img.width; sh = sw / br; sx = 0; sy = (img.height - sh) / 2; }
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  };
+
+  if (layout === '1x1') {
+    const H = Math.round(W * 0.65);
+    canvas.width = W; canvas.height = H;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+    drawImg(imgs[0], 0, 0, W, H);
+
+  } else if (layout === '1x2') {
+    const H = Math.round(W * 0.5);
+    canvas.width = W; canvas.height = H;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+    const half = (W - GAP) / 2;
+    drawImg(imgs[0], 0, 0, half, H);
+    drawImg(imgs[1] || null, half + GAP, 0, half, H);
+
+  } else if (layout === '2x1') {
+    const H = Math.round(W * 1.1);
+    canvas.width = W; canvas.height = H;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+    const half = (H - GAP) / 2;
+    drawImg(imgs[0], 0, 0, W, half);
+    drawImg(imgs[1] || null, 0, half + GAP, W, half);
+
+  } else if (layout === '2x2') {
+    const H = W;
+    canvas.width = W; canvas.height = H;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+    const half = (W - GAP) / 2;
+    drawImg(imgs[0], 0, 0, half, half);
+    drawImg(imgs[1] || null, half + GAP, 0, half, half);
+    drawImg(imgs[2] || null, 0, half + GAP, half, half);
+    drawImg(imgs[3] || null, half + GAP, half + GAP, half, half);
+
+  } else if (layout === '1+2') {
+    const H = Math.round(W * 0.7);
+    canvas.width = W; canvas.height = H;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+    const leftW = Math.round(W * 0.6);
+    const rightW = W - leftW - GAP;
+    const rightH = (H - GAP) / 2;
+    drawImg(imgs[0], 0, 0, leftW, H);
+    drawImg(imgs[1] || null, leftW + GAP, 0, rightW, rightH);
+    drawImg(imgs[2] || null, leftW + GAP, rightH + GAP, rightW, rightH);
+
+  } else if (layout === '3col') {
+    const H = Math.round(W * 0.45);
+    canvas.width = W; canvas.height = H;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+    const third = (W - GAP * 2) / 3;
+    drawImg(imgs[0], 0, 0, third, H);
+    drawImg(imgs[1] || null, third + GAP, 0, third, H);
+    drawImg(imgs[2] || null, (third + GAP) * 2, 0, third, H);
+  }
+
+  canvasFinalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+}
+
+function resetCanvas() {
+  drawCanvas(currentLayout);
+}
+
+function saveCanvasResult() {
+  if (!canvasFinalDataUrl) return;
+
+  // Simpan hasil canvas sebagai foto gabungan yang akan masuk laporan
+  const img = new Image();
+  img.onload = () => {
+    // Ganti photoList dengan 1 foto gabungan hasil canvas
+    mergedPhotoDataUrl = canvasFinalDataUrl;
+    document.getElementById('finalPhotoImg').src = canvasFinalDataUrl;
+    document.getElementById('finalPhotoPreview').style.display = 'block';
+
+    // Update badge status
+    const badge = document.getElementById('mergedBadge');
+    if (badge) badge.style.display = 'inline-flex';
+
+    document.getElementById('finalPhotoPreview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    // Notifikasi sukses
+    const btn = document.querySelector('button[onclick="saveCanvasResult()"]');
+    if (btn) {
+      const orig = btn.innerHTML;
+      btn.innerHTML = '✅ Tersimpan ke Laporan!';
+      btn.style.background = '#38a169';
+      setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; }, 2500);
+    }
+  };
+  img.src = canvasFinalDataUrl;
+}
+
+function clearFinalPhoto() {
+  mergedPhotoDataUrl = null;
+  canvasFinalDataUrl = null;
+  document.getElementById('finalPhotoPreview').style.display = 'none';
+  document.getElementById('finalPhotoImg').src = '';
+  const badge = document.getElementById('mergedBadge');
+  if (badge) badge.style.display = 'none';
+}
+
+// ── GEMINI FOTO CHAT ────────────────────────────────────────
+async function sendPhotoChat() {
+  const input = document.getElementById('photoChatInput');
+  const msg = input.value.trim();
+  const apiKey = document.getElementById('geminiKey').value.trim();
+  if (!msg) return;
+  if (!apiKey) { appendPhotoChat('error', 'Masukkan Gemini API Key terlebih dahulu.'); return; }
+  if (!photoList.length) { appendPhotoChat('error', 'Upload foto dulu ya.'); return; }
+
+  input.value = '';
+  const btn = document.getElementById('photoChatBtn');
+  btn.disabled = true; btn.textContent = '⏳...';
+  appendPhotoChat('user', msg);
+
+  try {
+    // Kirim foto pertama (atau canvas saat ini) sebagai gambar ke Gemini Vision
+    const imgData = canvasFinalDataUrl || photoList[0].dataUrl;
+    const base64 = imgData.split(',')[1];
+    const mimeType = imgData.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
+
+    const prompt = `Kamu adalah asisten editor foto laporan kegiatan. Pengguna mengirimkan foto gabungan atau foto tunggal kegiatan penyuluhan agama Islam.
+
+Permintaan pengguna: "${msg}"
+
+Analisis foto yang dikirim, lalu:
+1. Jelaskan apa yang kamu lihat pada foto (singkat, 1-2 kalimat)
+2. Berikan saran konkret sesuai permintaan pengguna (misalnya layout yang disarankan, pengaturan foto, dll)
+3. Jika pengguna minta layout tertentu, sebutkan perintah layout yang tersedia: 1x1 (1 foto), 1x2 (2 kolom), 2x1 (2 baris), 2x2 (grid), 1+2 (1 besar+2 kecil), 3col (3 kolom) — rekomendasikan yang paling sesuai.
+
+Jawab singkat dan langsung, dalam Bahasa Indonesia.`;
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { inline_data: { mime_type: mimeType, data: base64 } },
+              { text: prompt }
+            ]
+          }],
+          generationConfig: { temperature: 0.5, maxOutputTokens: 512 }
+        })
+      }
+    );
+    const data = await res.json();
+    if (data.error) { appendPhotoChat('error', 'Error: ' + data.error.message); btn.disabled=false; btn.textContent='Tanya ➤'; return; }
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if (reply) {
+      appendPhotoChat('ai', reply);
+      // Deteksi apakah Gemini merekomendasikan layout tertentu dan auto-apply
+      const layoutMap = { '1x1':'1x1','1x2':'1x2','2x1':'2x1','2x2':'2x2','1+2':'1+2','3col':'3col' };
+      for (const [key, val] of Object.entries(layoutMap)) {
+        if (reply.includes(key)) { setLayout(val); break; }
+      }
+    } else {
+      appendPhotoChat('error', 'Tidak ada respons.');
+    }
+  } catch(err) {
+    appendPhotoChat('error', 'Gagal: ' + err.message);
+  }
+  btn.disabled = false; btn.textContent = 'Tanya ➤';
+}
+
+function appendPhotoChat(role, text) {
+  const box = document.getElementById('photoChatHistory');
+  const placeholder = box.querySelector('div[style*="italic"]');
+  if (placeholder) placeholder.remove();
+  const div = document.createElement('div');
+  const isUser = role === 'user';
+  div.style.cssText = `padding:6px 9px;border-radius:7px;line-height:1.5;white-space:pre-wrap;
+    ${isUser
+      ? 'background:#2b6cb0;color:white;align-self:flex-end;margin-left:auto;max-width:85%'
+      : role==='error'
+        ? 'background:#fed7d7;color:#c53030;max-width:100%'
+        : 'background:white;color:#2d3748;border:1px solid #bee3f8;max-width:100%'}`;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const ci = document.getElementById('photoChatInput');
+  if (ci) ci.addEventListener('keydown', e => { if (e.key === 'Enter') sendPhotoChat(); });
+});
+
+// AI CHAT EDITOR
+let chatMessages = []; // riwayat percakapan untuk konteks AI
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  const apiKey = document.getElementById('geminiKey').value.trim();
+  const errEl = document.getElementById('aiError');
+  if (!msg) return;
+  if (!apiKey) { errEl.innerHTML = 'Masukkan Gemini API Key dulu. <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#6b46c1">Dapatkan gratis →</a>'; return; }
+
+  const currentPenutup = document.getElementById('penutup').value.trim();
+  const btn = document.getElementById('chatBtn');
+  input.value = '';
+  btn.disabled = true; btn.textContent = '⏳...';
+
+  // Tambah pesan user ke UI
+  appendChat('user', msg);
+
+  // Siapkan riwayat untuk dikirim ke Gemini
+  chatMessages.push({ role: 'user', parts: [{ text: msg }] });
+
+  // Buat system context
+  const systemPrompt = `Kamu adalah asisten penulisan laporan penyuluhan agama Islam. Teks penutup saat ini adalah:\n\n"${currentPenutup || '(belum ada teks)'}"\n\nBantu pengguna mengedit, memperbaiki, atau mengubah teks penutup ini sesuai permintaan mereka. Selalu berikan TEKS PENUTUP LENGKAP yang sudah direvisi (dua paragraf formal bahasa Indonesia), tanpa judul, tanpa kata pembuka seperti "Berikut:", langsung paragrafnya. Pisahkan dua paragraf dengan satu baris kosong.`;
+
+  try {
+    const contents = [
+      { role: 'user', parts: [{ text: systemPrompt }] },
+      { role: 'model', parts: [{ text: 'Baik, saya siap membantu mengedit teks penutup laporan penyuluhan agama Islam.' }] },
+      ...chatMessages
+    ];
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents, generationConfig: { temperature: 0.7, maxOutputTokens: 1024 } })
+      }
+    );
+    const data = await res.json();
+    if (data.error) { appendChat('error', 'Error: ' + data.error.message); btn.disabled=false; btn.textContent='Kirim ➤'; return; }
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if (reply) {
+      chatMessages.push({ role: 'model', parts: [{ text: reply }] });
+      appendChat('ai', reply);
+      // Otomatis update textarea penutup
+      document.getElementById('penutup').value = reply;
+    } else {
+      appendChat('error', 'Tidak ada respons dari AI.');
+    }
+  } catch(err) {
+    appendChat('error', 'Koneksi gagal: ' + err.message);
+  }
+  btn.disabled = false; btn.textContent = 'Kirim ➤';
+}
+
+function appendChat(role, text) {
+  const box = document.getElementById('chatHistory');
+  // Hapus placeholder jika masih ada
+  const placeholder = box.querySelector('div[style*="italic"]');
+  if (placeholder) placeholder.remove();
+
+  const div = document.createElement('div');
+  const isUser = role === 'user';
+  const isError = role === 'error';
+  div.style.cssText = `
+    padding:8px 10px;border-radius:8px;max-width:90%;line-height:1.5;white-space:pre-wrap;
+    ${isUser
+      ? 'background:#6b46c1;color:white;align-self:flex-end;margin-left:auto'
+      : isError
+        ? 'background:#fed7d7;color:#c53030;align-self:flex-start'
+        : 'background:white;color:#2d3748;align-self:flex-start;border:1px solid #e9d8fd'}
+  `;
+  // Untuk balasan AI yang panjang, tampilkan ringkasan singkat
+  if (role === 'ai') {
+    const short = text.length > 120 ? text.substring(0, 120) + '...' : text;
+    div.innerHTML = `<span style="font-size:10px;color:#9f7aea;font-weight:600">✅ Teks diperbarui:</span><br>${short}`;
+  } else {
+    div.textContent = text;
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+// Kirim chat dengan Enter
+document.addEventListener('DOMContentLoaded', () => {
+  const ci = document.getElementById('chatInput');
+  if (ci) ci.addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+});
+
+function handleTTD(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    ttdDataUrl = ev.target.result;
+    document.getElementById('ttdDisplay').innerHTML =
+      `<img src="${ttdDataUrl}" alt="tanda tangan" style="max-height:90px;max-width:100%;object-fit:contain">`;
+    document.getElementById('ttdActions').style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearTTD() {
+  ttdDataUrl = null;
+  document.getElementById('ttdDisplay').innerHTML = `
+    <div class="photo-placeholder">
+      ✍️<p>Klik untuk upload tanda tangan</p><small>JPG, PNG — usahakan background putih/transparan</small>
+    </div>`;
+  document.getElementById('ttdInput').value = '';
+  document.getElementById('ttdActions').style.display = 'none';
+}
+
+async function generateAI() {
+  const theme = document.getElementById('aiTheme').value.trim();
+  const apiKey = document.getElementById('geminiKey').value.trim();
+  const errEl = document.getElementById('aiError');
+  const btn = document.getElementById('aiBtn');
+  if (!theme) { errEl.textContent = 'Masukkan tema terlebih dahulu.'; return; }
+  if (!apiKey) { errEl.innerHTML = 'Masukkan Gemini API Key dulu. <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#6b46c1">Dapatkan gratis di sini →</a>'; return; }
+  errEl.textContent = '';
+  btn.disabled = true; btn.textContent = '⏳ Sedang membuat...';
+  try {
+    const prompt = `Buatkan isi bagian PENUTUP untuk laporan penyuluhan agama Islam dengan tema: "${theme}".
+
+Format: Dua paragraf yang rapi dan formal dalam bahasa Indonesia.
+- Paragraf pertama: Jelaskan pengertian dan pentingnya tema tersebut dalam ajaran Islam.
+- Paragraf kedua: Jelaskan makna dan penerapannya dalam kehidupan sehari-hari seorang muslim.
+Jangan tambahkan judul, kata pembuka seperti "Berikut:", atau simbol apapun. Langsung isi paragrafnya saja. Pisahkan dua paragraf dengan satu baris kosong.`;
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+        })
+      }
+    );
+    const data = await res.json();
+    if (data.error) { errEl.textContent = 'Error API: ' + data.error.message; btn.disabled=false; btn.textContent='✨ Generate AI'; return; }
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if (text) {
+      document.getElementById('penutup').value = text;
+      // simpan api key ke localStorage
+      localStorage.setItem('gemini_api_key', apiKey);
+    } else {
+      errEl.textContent = 'Gagal mendapatkan respons dari AI.';
+    }
+  } catch(err) {
+    errEl.textContent = 'Koneksi gagal: ' + err.message;
+  }
+  btn.disabled = false; btn.textContent = '✨ Generate AI';
+}
+
+function g(id) { return (document.getElementById(id)||{}).value || ''; }
+
+function updateKopPreview() {
+  const lines = [
+    g('kopJudul1') || 'LAPORAN PELAKSANAAN',
+    g('kopJudul2') || 'BIMBINGAN DAN PENYULUHAN AGAMA DAN PEMBANGUNAN',
+    g('kopJudul3') || 'TINGKAT I',
+    g('kopInstansi') || 'KEMENTERIAN AGAMA KABUPATEN TANA TORAJA',
+    g('kopWilayah') || 'KECAMATAN MAKALE UTARA'
+  ];
+  const el = document.getElementById('kopPreviewLines');
+  if (el) el.innerHTML = lines.map(l => `<div>${l}</div>`).join('');
+}
+
+function resetKop() {
+  const kopFields = ['kopJudul1','kopJudul2','kopJudul3','kopInstansi','kopWilayah'];
+  kopFields.forEach(f => {
+    const el = document.getElementById(f);
+    if (el) { el.value = DEFAULTS[f] || ''; }
+  });
+  updateKopPreview();
+  // autosave
+  const data = {};
+  FIELDS.forEach(ff => { const e2 = document.getElementById(ff); if(e2) data[ff] = e2.value; });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function renderPreview() {
+  const noBukti = g('noBukti');
+  const metodeLines = g('metode').split('\n').filter(Boolean);
+  const penutupParas = g('penutup').split('\n\n').filter(Boolean);
+
+  const fotoHTML = mergedPhotoDataUrl
+    ? `<div style="text-align:center;margin-bottom:16px">
+        <img src="${mergedPhotoDataUrl}" alt="foto kegiatan" style="max-width:100%;max-height:280px;object-fit:contain;border:1px solid #ccc;border-radius:4px">
+        <div style="font-size:10pt;color:#666;margin-top:4px;font-style:italic">Foto Kegiatan</div>
+       </div>`
+    : photoList.length
+    ? `<div style="display:grid;grid-template-columns:${photoList.length === 1 ? '1fr' : '1fr 1fr'};gap:8px;margin-bottom:16px">
+        ${photoList.map((p,i) => `
+          <div style="text-align:center">
+            <img src="${p.dataUrl}" alt="foto kegiatan ${i+1}" style="max-width:100%;max-height:${photoList.length===1?'220px':'160px'};object-fit:cover;border:1px solid #ccc">
+          </div>`).join('')}
+       </div>`
+    : `<div class="laporan-foto-placeholder">[Foto kegiatan belum diunggah]</div>`;
+
+  const html = `
+  <!-- HALAMAN 1 -->
+  <div class="laporan-page">
+    <div class="no-bukti">No. Bukti : ${noBukti}</div>
+    <div class="laporan-header">
+      <div>${g('kopJudul1') || 'LAPORAN PELAKSANAAN'}</div>
+      <div>${g('kopJudul2') || 'BIMBINGAN DAN PENYULUHAN AGAMA DAN PEMBANGUNAN'}</div>
+      <div>${g('kopJudul3') || 'TINGKAT I'}</div>
+      <div>${g('kopInstansi') || 'KEMENTERIAN AGAMA KABUPATEN TANA TORAJA'}</div>
+      <div>${g('kopWilayah') || 'KECAMATAN MAKALE UTARA'}</div>
+    </div>
+    <div class="section-bar">I. DATA PENYULUH AGAMA DAN KELOMPOK BINAAN</div>
+    <div style="padding-left:10px;margin-bottom:12px">
+      <div style="font-weight:bold;margin-bottom:6px">A. PENYULUH AGAMA</div>
+      <div style="padding-left:12px">
+        ${[['a. Nama Lengkap',g('namaLengkap')],['b. Tempat dan Tanggal Lahir',g('tempatTanggalLahir')],
+           ['c. NIP/No. Seri Karpeg',g('nip')],['d. Pendidikan Terakhir',g('pendidikan')],
+           ['e. Pangkat/Golongan/TMT',g('pangkat')],['f. Unit Kerja',g('unitKerja')],
+           ['g. Wilayah Tugas',g('wilayahTugas')]].map(([l,v])=>
+          `<div class="data-row"><span class="data-label">${l}</span><span>: </span><span class="data-val">&nbsp;${v}</span></div>`
+        ).join('')}
+      </div>
+    </div>
+    <div style="padding-left:10px;margin-bottom:12px">
+      <div style="font-weight:bold;margin-bottom:6px">B. KELOMPOK BINAAN</div>
+      <div style="padding-left:12px">
+        ${[['1. Klasifikasi',g('klasifikasi')],['2. Jenis',g('jenis')],
+           ['3. Nama Klp. Binaan',g('namaKelompok')],['4. Jumlah Anggota',g('jumlahAnggota')],
+           ['5. Alamat',g('alamat')]].map(([l,v])=>
+          `<div class="data-row"><span class="data-label">${l}</span><span>: </span><span class="data-val">&nbsp;${v}</span></div>`
+        ).join('')}
+      </div>
+    </div>
+    <div class="section-bar">II. PELAKSANAAN BIMBINGAN ATAU PENYULUHAN</div>
+    <div style="padding-left:10px">
+      ${[['A. Hari/Tanggal',g('hariTanggal')],['B. Tempat',g('tempat')],['C. Materi',g('materi')]].map(([l,v])=>
+        `<div class="data-row"><span class="data-label">&nbsp;&nbsp;${l}</span><span>: </span><span class="data-val">&nbsp;${v}</span></div>`
+      ).join('')}
+      <div class="data-row"><span class="data-label">&nbsp;&nbsp;&nbsp;&nbsp;Pokok Bahasan</span><span>: </span><span class="data-val">&nbsp;${g('pokokBahasan')}</span></div>
+      <div class="data-row"><span class="data-label">&nbsp;&nbsp;D. Jumlah Jam</span><span>: </span><span class="data-val">&nbsp;${g('jumlahJam')}</span></div>
+      <div class="data-row">
+        <span class="data-label" style="align-self:flex-start">&nbsp;&nbsp;E. Metode</span>
+        <span>: </span>
+        <span class="data-val">${metodeLines.map(l=>`<div>&nbsp;${l}</div>`).join('')}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HALAMAN 2 -->
+  <div class="laporan-page">
+    <div class="no-bukti">No. Bukti : ${noBukti}</div>
+    <div class="laporan-header">
+      <div>${g('kopJudul1') || 'LAPORAN PELAKSANAAN'}</div>
+      <div>${g('kopJudul2') || 'BIMBINGAN DAN PENYULUHAN AGAMA DAN PEMBANGUNAN'}</div>
+      <div>${g('kopJudul3') || 'TINGKAT I'}</div>
+      <div>${g('kopInstansi') || 'KEMENTERIAN AGAMA KABUPATEN TANA TORAJA'}</div>
+      <div>${g('kopWilayah') || 'KECAMATAN MAKALE UTARA'}</div>
+    </div>
+    <div class="section-bar">III. PENUTUP</div>
+    <div class="laporan-penutup">
+      ${penutupParas.length ? penutupParas.map(p=>`<p>${p}</p>`).join('') : '<p style="color:#888;font-style:italic">[Isi penutup belum diisi]</p>'}
+    </div>
+    ${fotoHTML}
+    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+      <div style="text-align:center;min-width:200px">
+        <div>${g('kotaTanggal')}, ${g('tanggalLaporan')}</div>
+        <div style="margin-top:4px">Penyuluh Agama Islam,</div>
+        <div style="margin:6px auto 0;height:70px;display:flex;align-items:center;justify-content:center">
+          ${ttdDataUrl
+            ? `<img src="${ttdDataUrl}" alt="ttd" style="max-height:70px;max-width:180px;object-fit:contain;mix-blend-mode:multiply">`
+            : `<div style="height:70px"></div>`
+          }
+        </div>
+        <div style="font-weight:bold;text-decoration:underline">${g('namaTTD')}</div>
+        <div>Nip. ${g('nipTTD')}</div>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('laporanOutput').innerHTML = html;
+}
+
+function toggleKeyVisibility() {
+  const inp = document.getElementById('geminiKey');
+  const btn = document.getElementById('toggleKeyBtn');
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Sembunyikan'; }
+  else { inp.type = 'password'; btn.textContent = 'Lihat'; }
+}
+
+// INIT
+window.onload = () => {
+  loadProfile();
+  const savedKey = localStorage.getItem('gemini_api_key');
+  if (savedKey) document.getElementById('geminiKey').value = savedKey;
+  updateKopPreview();
+
+  // Live preview kop surat saat diketik
+  ['kopJudul1','kopJudul2','kopJudul3','kopInstansi','kopWilayah'].forEach(f => {
+    const el = document.getElementById(f);
+    if (el) el.addEventListener('input', updateKopPreview);
+  });
+};
+</script>
+</body>
+</html>
